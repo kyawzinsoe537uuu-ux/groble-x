@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GROBLE X — Football Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+      background-color: #0b121c;
+      color: #f1f5f9;
+    }
+    .glass-card {
+      background: #121d2d;
+      border: 1px solid #1e2f47;
+    }
+    .odds-btn {
+      background: #19283d;
+      border: 1px solid #243955;
+      transition: all 0.15s ease;
+    }
+    .odds-btn:hover {
+      background: #233856;
+      border-color: #3b82f6;
+    }
+    .odds-btn.selected {
+      background: #10b981;
+      border-color: #10b981;
+      color: #052e16;
+      font-weight: 700;
+    }
+    @keyframes pulse-red {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .live-dot {
+      animation: pulse-red 1.4s infinite;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b121c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #243955;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/50 via-[#0b121c] to-[#0b121c]">
+    <div class="w-full max-w-md glass-card rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-400 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-lg">
+            GX
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">GROBLE <span class="text-emerald-400">X</span></h1>
+            <p class="text-xs text-slate-400" data-i18n="tagline">Football Only Portal</p>
+          </div>
+        </div>
+        <button onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+          <span>🌐</span>
+          <span class="lang-label">EN</span>
+        </button>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 gap-1 p-1 bg-[#0b121c] rounded-xl mb-6 border border-slate-800">
+        <button id="loginTabBtn" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white transition" data-i18n="loginTab">
+          အကောင့်ဝင်ရန်
+        </button>
+        <button id="signupTabBtn" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition" data-i18n="signupTab">
+          အကောင့်ဖွင့်ရန်
+        </button>
+      </div>
+
+      <!-- Error/Success Banner -->
+      <div id="authMsg" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5" data-i18n="phoneLabel">ဖုန်းနံပါတ်</label>
+          <input id="loginPhone" type="tel" required placeholder="09xxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl bg-[#0b121c] border border-slate-700 text-white focus:outline-none focus:border-blue-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5" data-i18n="passwordLabel">စကားဝှက် (Password)</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-[#0b121c] border border-slate-700 text-white focus:outline-none focus:border-blue-500 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 text-white font-bold text-sm shadow-lg transition" data-i18n="loginBtn">
+          အကောင့်ဝင်မည်
+        </button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" onsubmit="handleSignup(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5" data-i18n="nameLabel">အမည်အပြည့်အစုံ</label>
+          <input id="signupName" type="text" required placeholder="Mg Mg" class="w-full px-4 py-2.5 rounded-xl bg-[#0b121c] border border-slate-700 text-white focus:outline-none focus:border-blue-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5" data-i18n="phoneLabel">ဖုန်းနံပါတ်</label>
+          <input id="signupPhone" type="tel" required placeholder="09xxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl bg-[#0b121c] border border-slate-700 text-white focus:outline-none focus:border-blue-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5" data-i18n="passwordLabel">စကားဝှက် (Password)</label>
+          <input id="signupPassword" type="password" required minlength="4" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-[#0b121c] border border-slate-700 text-white focus:outline-none focus:border-blue-500 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-blue-600 hover:from-emerald-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg transition" data-i18n="signupBtn">
+          အကောင့်ဖွင့်မည် (+100,000 MMK Demo)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden flex-col min-h-screen">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-30 bg-[#0e1726]/95 backdrop-blur border-b border-[#1e2f47]">
+      <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-emerald-400 flex items-center justify-center font-extrabold text-slate-950 text-base">
+            GX
+          </div>
+          <span class="text-xl font-extrabold tracking-tight text-white">GROBLE <span class="text-emerald-400">X</span></span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Balance & Deposit -->
+          <div class="flex items-center bg-[#0b121c] border border-slate-700 rounded-xl overflow-hidden">
+            <span id="userBalance" class="px-3 py-1.5 text-xs sm:text-sm font-bold text-emerald-400">100,000 MMK</span>
+            <button onclick="openModal('depositModal')" class="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition" title="Deposit">
+              + <span class="hidden sm:inline" data-i18n="depositBtn">ငွေဖြည့်</span>
+            </button>
+          </div>
+
+          <!-- History -->
+          <button onclick="openHistoryModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200" data-i18n="historyBtn">
+            မှတ်တမ်း
+          </button>
+
+          <!-- Language -->
+          <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1">
+            <span>🌐</span>
+            <span class="lang-label">EN</span>
+          </button>
+
+          <!-- User & Logout -->
+          <div class="hidden md:flex items-center gap-2 pl-2 border-l border-slate-700">
+            <div class="text-right leading-tight">
+              <div id="userNameDisplay" class="text-xs font-bold text-white">User</div>
+              <div id="userPhoneDisplay" class="text-[11px] text-slate-400">09...</div>
+            </div>
+            <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-semibold" data-i18n="logoutBtn">
+              ထွက်မည်
+            </button>
+          </div>
+          <button onclick="logout()" class="md:hidden px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30 text-xs font-semibold" data-i18n="logoutBtn">
+            ထွက်မည်
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 pb-24 lg:pb-8">
+      <!-- Matches Section -->
+      <section class="lg:col-span-8 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white" data-i18n="matchesTitle">ဘောလုံးပွဲစဉ်များ (Football Only)</h2>
+            <p class="text-xs text-slate-400" data-i18n="matchesSubtitle">ပေါက်ကြေးခလုတ်ကို နှိပ်ပြီး Bet Slip ထဲ ထည့်လောင်းနိုင်ပါသည်</p>
+          </div>
+        </div>
+
+        <!-- League Filters -->
+        <div id="leagueFilters" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- Matches Container -->
+        <div id="matchesList" class="space-y-3"></div>
+      </section>
+
+      <!-- Desktop Bet Slip -->
+      <aside class="hidden lg:block lg:col-span-4">
+        <div class="sticky top-20 glass-card rounded-2xl overflow-hidden flex flex-col max-h-[calc(100vh-6rem)]">
+          <div class="p-4 border-b border-[#1e2f47] flex items-center justify-between bg-[#0e1726]">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-white" data-i18n="betSlipTitle">လောင်းကစားစလစ် / Bet Slip</span>
+              <span id="slipCountDesktop" class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-xs font-bold">0</span>
+            </div>
+            <button onclick="clearSlip()" class="text-xs text-slate-400 hover:text-red-400" data-i18n="clearBtn">အားလုံးဖျက်</button>
+          </div>
+          <div id="betSlipContentDesktop" class="p-4 overflow-y-auto flex-1"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Mobile Floating Bet Slip Button -->
+    <div class="lg:hidden fixed bottom-4 inset-x-4 z-30">
+      <button onclick="openModal('mobileSlipModal')" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold shadow-2xl flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span data-i18n="betSlipTitle">လောင်းကစားစလစ် / Bet Slip</span>
+          <span id="slipCountMobile" class="px-2 py-0.5 rounded-full bg-slate-950/40 text-xs font-bold">0</span>
+        </div>
+        <span id="mobileSlipOdds" class="text-sm font-extrabold">0.00</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MOBILE SLIP MODAL -->
+  <div id="mobileSlipModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md glass-card rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-[#1e2f47] flex items-center justify-between bg-[#0e1726]">
+        <span class="font-bold text-white" data-i18n="betSlipTitle">လောင်းကစားစလစ် / Bet Slip</span>
+        <div class="flex items-center gap-3">
+          <button onclick="clearSlip()" class="text-xs text-slate-400 hover:text-red-400" data-i18n="clearBtn">အားလုံးဖျက်</button>
+          <button onclick="closeModal('mobileSlipModal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+        </div>
+      </div>
+      <div id="betSlipContentMobile" class="p-4 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- DEPOSIT MODAL -->
+  <div id="depositModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white" data-i18n="depositTitle">Demo ငွေဖြည့်ရန်</h3>
+        <button onclick="closeModal('depositModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="setDepositAmount(10000)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">+10,000</button>
+        <button onclick="setDepositAmount(50000)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">+50,000</button>
+        <button onclick="setDepositAmount(100000)" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">+100,000</button>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1" data-i18n="amountLabel">ပမာဏ (MMK)</label>
+        <input id="depositInput" type="number" value="50000" min="1000" step="1000" class="w-full px-4 py-2.5 rounded-xl bg-[#0b121c] border border-slate-700 text-white text-sm font-bold" />
+      </div>
+      <button onclick="confirmDeposit()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm" data-i18n="confirmDepositBtn">
+        ငွေဖြည့်မည်
+      </button>
+    </div>
+  </div>
+
+  <!-- HISTORY MODAL -->
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg glass-card rounded-2xl max-h-[80vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-[#1e2f47] flex items-center justify-between bg-[#0e1726]">
+        <h3 class="text-lg font-bold text-white" data-i18n="historyTitle">လောင်းကစားမှတ်တမ်း</h3>
+        <button onclick="closeModal('historyModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="historyList" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-20 right-4 z-[60] px-4 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm shadow-2xl"></div>
+
+  <script>
+    // ---------- TRANSLATIONS ----------
+    const i18n = {
+      my: {
+        tagline: "ဘောလုံးပွဲသီးသန့် ဝဘ်ပေါ်တယ်",
+        loginTab: "အကောင့်ဝင်ရန်",
+        signupTab: "အကောင့်ဖွင့်ရန်",
+        nameLabel: "အမည်အပြည့်အစုံ",
+        phoneLabel: "ဖုန်းနံပါတ်",
+        passwordLabel: "စကားဝှက် (Password)",
+        loginBtn: "အကောင့်ဝင်မည်",
+        signupBtn: "အကောင့်ဖွင့်မည် (+100,000 MMK Demo)",
+        depositBtn: "ငွေဖြည့်",
+        historyBtn: "မှတ်တမ်း",
+        logoutBtn: "ထွက်မည်",
+        matchesTitle: "ဘောလုံးပွဲစဉ်များ (Football Only)",
+        matchesSubtitle: "ပေါက်ကြေးခလုတ်ကို နှိပ်ပြီး Bet Slip ထဲ ထည့်လောင်းနိုင်ပါသည်",
+        betSlipTitle: "လောင်းကစားစလစ် / Bet Slip",
+        clearBtn: "အားလုံးဖျက်",
+        emptySlip: "ရွေးချယ်ထားသော ပွဲစဉ် မရှိသေးပါ",
+        totalOdds: "စုစုပေါင်း ပေါက်ကြေး",
+        stakeLabel: "လောင်းကြေး (MMK)",
+        estReturn: "ပြန်ရနိုင်မည့်ငွေ",
+        placeBetBtn: "လောင်းမည် (PLACE BET)",
+        depositTitle: "Demo ငွေဖြည့်ရန်",
+        amountLabel: "ပမာဏ (MMK)",
+        confirmDepositBtn: "ငွေဖြည့်မည်",
+        historyTitle: "လောင်းကစားမှတ်တမ်း",
+        noHistory: "မှတ်တမ်း မရှိသေးပါ",
+        live: "တိုက်ရိုက်",
+        all: "အားလုံး",
+        single: "တစ်ပွဲ",
+        acca: "မောင်း",
+        over: "ဂိုးပေါ်",
+        under: "ဂိုးအောက်",
+        insufficient: "လက်ကျန်ငွေ မလုံလောက်ပါ!",
+        betPlaced: "လောင်းခြင်း အောင်မြင်ပါသည်!",
+        deposited: "ငွေဖြည့်ပြီးပါပြီ!",
+        phoneExists: "ဒီဖုန်းနံပါတ်နဲ့ အကောင့်ရှိပြီးသားပါ။",
+        wrongCreds: "ဖုန်းနံပါတ် သို့မဟုတ် စကားဝှက် မှားနေပါတယ်။"
+      },
+      en: {
+        tagline: "Football Only Portal",
+        loginTab: "Login",
+        signupTab: "Sign Up",
+        nameLabel: "Full Name",
+        phoneLabel: "Phone Number",
+        passwordLabel: "Password",
+        loginBtn: "Sign In",
+        signupBtn: "Create Account (+100,000 MMK Demo)",
+        depositBtn: "Deposit",
+        historyBtn: "History",
+        logoutBtn: "Logout",
+        matchesTitle: "Football Matches (Football Only)",
+        matchesSubtitle: "Tap any odds button to add selections to your Bet Slip",
+        betSlipTitle: "Bet Slip",
+        clearBtn: "Clear All",
+        emptySlip: "No selections added yet",
+        totalOdds: "Total Odds",
+        stakeLabel: "Stake (MMK)",
+        estReturn: "Est. Return",
+        placeBetBtn: "PLACE BET",
+        depositTitle: "Top Up Demo Balance",
+        amountLabel: "Amount (MMK)",
+        confirmDepositBtn: "Confirm Deposit",
+        historyTitle: "Bet History",
+        noHistory: "No bets placed yet",
+        live: "LIVE",
+        all: "All",
+        single: "Single",
+        acca: "Accumulator",
+        over: "Over 2.5",
+        under: "Under 2.5",
+        insufficient: "Insufficient balance!",
+        betPlaced: "Bet placed successfully!",
+        deposited: "Balance topped up!",
+        phoneExists: "This phone number is already registered.",
+        wrongCreds: "Invalid phone number or password."
+      }
+    };
+
+    const leagues = [
+      { id: "all", my: "အားလုံး", en: "All" },
+      { id: "live", my: "တိုက်ရိုက်", en: "LIVE" },
+      { id: "epl", my: "ပရီးမီးယားလိဂ်", en: "Premier League" },
+      { id: "ucl", my: "ချန်ပီယံလိဂ်", en: "Champions League" },
+      { id: "laliga", my: "လာလီဂါ", en: "La Liga" },
+      { id: "seriea", my: "စီးရီးအေ", en: "Serie A" }
+    ];
+
+    const matches = [
+      {
+        id: 1, league: "epl", isLive: true, timeMy: "74' မိနစ်", timeEn: "74'",
+        homeMy: "အာဆင်နယ်", homeEn: "Arsenal",
+        awayMy: "ချဲလ်ဆီး", awayEn: "Chelsea",
+        score: "2 - 1",
+        odds: { "1": 1.85, "X": 3.45, "2": 4.20, "O": 1.72, "U": 2.10 }
+      },
+      {
+        id: 2, league: "ucl", isLive: true, timeMy: "58' မိနစ်", timeEn: "58'",
+        homeMy: "ရီးရဲလ်မက်ဒရစ်", homeEn: "Real Madrid",
+        awayMy: "မန်စီးတီး", awayEn: "Man City",
+        score: "1 - 1",
+        odds: { "1": 2.55, "X": 3.20, "2": 2.65, "O": 1.65, "U": 2.25 }
+      },
+      {
+        id: 3, league: "epl", isLive: false, timeMy: "ယနေ့ 22:30", timeEn: "Today 22:30",
+        homeMy: "လီဗာပူးလ်", homeEn: "Liverpool",
+        awayMy: "မန်ယူ", awayEn: "Man United",
+        score: null,
+        odds: { "1": 1.68, "X": 4.10, "2": 5.10, "O": 1.55, "U": 2.40 }
+      },
+      {
+        id: 4, league: "laliga", isLive: false, timeMy: "မနက်ဖြန် 01:30", timeEn: "Tomorrow 01:30",
+        homeMy: "ဘာစီလိုနာ", homeEn: "Barcelona",
+        awayMy: "အက်သလက်တီကို", awayEn: "Atletico Madrid",
+        score: null,
+        odds: { "1": 1.92, "X": 3.55, "2": 3.90, "O": 1.80, "U": 2.00 }
+      },
+      {
+        id: 5, league: "seriea", isLive: false, timeMy: "မနက်ဖြန် 02:45", timeEn: "Tomorrow 02:45",
+        homeMy: "အေစီမီလန်", homeEn: "AC Milan",
+        awayMy: "အင်တာမီလန်", awayEn: "Inter Milan",
+        score: null,
+        odds: { "1": 2.90, "X": 3.25, "2": 2.45, "O": 1.88, "U": 1.92 }
+      }
+    ];
+
+    // ---------- STATE ----------
+    let lang = localStorage.getItem("gx_lang") || "my";
+    let activeLeague = "all";
+    let betSlip = [];
+    let stake = 5000;
+    let currentUser = JSON.parse(localStorage.getItem("gx_current_user") || "null");
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem("gx_users") || "{}");
+    }
+    function saveUsers(users) {
+      localStorage.setItem("gx_users", JSON.stringify(users));
+    }
+    function t(key) {
+      return i18n[lang][key] || key;
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `fixed top-20 right-4 z-[60] px-4 py-3 rounded-xl font-bold text-sm shadow-2xl ${isError ? "bg-red-500 text-white" : "bg-emerald-500 text-slate-950"}`;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    // ---------- LANGUAGE ----------
+    function toggleLanguage() {
+      lang = lang === "my" ? "en" : "my";
+      localStorage.setItem("gx_lang", lang);
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      document.querySelectorAll(".lang-label").forEach(el => {
+        el.textContent = lang === "my" ? "EN" : "မြန်မာ";
+      });
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
+      });
+      renderLeagues();
+      renderMatches();
+      renderBetSlip();
+    }
+
+    // ---------- AUTH ----------
+    function switchAuthTab(tab) {
+      const loginTabBtn = document.getElementById("loginTabBtn");
+      const signupTabBtn = document.getElementById("signupTabBtn");
+      const loginForm = document.getElementById("loginForm");
+      const signupForm = document.getElementById("signupForm");
+      document.getElementById("authMsg").classList.add("hidden");
+
+      if (tab === "login") {
+        loginTabBtn.className = "py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white transition";
+        signupTabBtn.className = "py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition";
+        loginForm.classList.remove("hidden");
+        signupForm.classList.add("hidden");
+      } else {
+        signupTabBtn.className = "py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white transition";
+        loginTabBtn.className = "py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition";
+        signupForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+      }
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById("signupName").value.trim();
+      const phone = document.getElementById("signupPhone").value.trim();
+      const password = document.getElementById("signupPassword").value;
+      const users = getUsers();
+
+      if (users[phone]) {
+        const msg = document.getElementById("authMsg");
+        msg.textContent = t("phoneExists");
+        msg.className = "mb-4 p-3 rounded-xl text-sm font-medium bg-red-500/20 text-red-300 border border-red-500/30";
+        return;
+      }
+
+      const newUser = { name, phone, password, balance: 100000, history: [] };
+      users[phone] = newUser;
+      saveUsers(users);
+      currentUser = newUser;
+      localStorage.setItem("gx_current_user", JSON.stringify(currentUser));
+      enterApp();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById("loginPhone").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const users = getUsers();
+
+      if (!users[phone] || users[phone].password !== password) {
+        const msg = document.getElementById("authMsg");
+        msg.textContent = t("wrongCreds");
+        msg.className = "mb-4 p-3 rounded-xl text-sm font-medium bg-red-500/20 text-red-300 border border-red-500/30";
+        return;
+      }
+
+      currentUser = users[phone];
+      localStorage.setItem("gx_current_user", JSON.stringify(currentUser));
+      enterApp();
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem("gx_current_user");
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function syncUser() {
+      if (!currentUser) return;
+      const users = getUsers();
+      users[currentUser.phone] = currentUser;
+      saveUsers(users);
+      localStorage.setItem("gx_current_user", JSON.stringify(currentUser));
+      document.getElementById("userBalance").textContent = `${currentUser.balance.toLocaleString()} MMK`;
+      document.getElementById("userNameDisplay").textContent = currentUser.name;
+      document.getElementById("userPhoneDisplay").textContent = currentUser.phone;
+    }
+
+    function enterApp() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("mainApp").classList.add("flex");
+      syncUser();
+      applyLanguage();
+    }
+
+    // ---------- RENDER LEAGUES & MATCHES ----------
+    function renderLeagues() {
+      const container = document.getElementById("leagueFilters");
+      container.innerHTML = leagues.map(l => `
+        <button onclick="selectLeague('${l.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+          activeLeague === l.id
+            ? "bg-blue-600 border-blue-500 text-white"
+            : "bg-[#121d2d] border-[#1e2f47] text-slate-300 hover:border-slate-500"
+        }">
+          ${l.id === "live" ? '<span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1.5 live-dot"></span>' : ""}
+          ${lang === "my" ? l.my : l.en}
+        </button>
+      `).join("");
+    }
+
+    function selectLeague(id) {
+      activeLeague = id;
+      renderLeagues();
+      renderMatches();
+    }
+
+    function getPickLabel(match, pickKey) {
+      const home = lang === "my" ? match.homeMy : match.homeEn;
+      const away = lang === "my" ? match.awayMy : match.awayEn;
+      if (pickKey === "1") return `${home} (1)`;
+      if (pickKey === "X") return lang === "my" ? "သရေ (X)" : "Draw (X)";
+      if (pickKey === "2") return `${away} (2)`;
+      if (pickKey === "O") return t("over");
+      if (pickKey === "U") return t("under");
+      return pickKey;
+    }
+
+    function isSelected(matchId, pickKey) {
+      return betSlip.some(item => item.matchId === matchId && item.pickKey === pickKey);
+    }
+
+    function renderMatches() {
+      const filtered = matches.filter(m => {
+        if (activeLeague === "all") return true;
+        if (activeLeague === "live") return m.isLive;
+        return m.league === activeLeague;
+      });
+
+      const container = document.getElementById("matchesList");
+      container.innerHTML = filtered.map(m => {
+        const leagueObj = leagues.find(l => l.id === m.league);
+        const home = lang === "my" ? m.homeMy : m.homeEn;
+        const away = lang === "my" ? m.awayMy : m.awayEn;
+        const time = lang === "my" ? m.timeMy : m.timeEn;
+
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                ${m.isLive ? `<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-400 font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-red-500 live-dot"></span>${t("live")}</span>` : ""}
+                <span class="text-slate-400 font-medium">${lang === "my" ? leagueObj.my : leagueObj.en}</span>
+              </div>
+              <span class="text-slate-400 font-semibold">${time}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-4">
+              <div class="space-y-1.5 flex-1">
+                <div class="text-sm sm:text-base font-bold text-white">${home}</div>
+                <div class="text-sm sm:text-base font-bold text-white">${away}</div>
+              </div>
+              ${m.score ? `<div class="px-3 py-1.5 rounded-xl bg-[#0b121c] border border-slate-700 text-lg font-extrabold text-emerald-400 tracking-wider">${m.score}</div>` : ""}
+            </div>
+
+            <div class="grid grid-cols-5 gap-2">
+              <button onclick="togglePick(${m.id}, '1')" class="odds-btn rounded-xl py-2 px-1 text-center ${isSelected(m.id, '1') ? 'selected' : ''}">
+                <div class="text-[10px] opacity-75">1</div>
+                <div class="text-xs sm:text-sm font-bold">${m.odds["1"].toFixed(2)}</div>
+              </button>
+              <button onclick="togglePick(${m.id}, 'X')" class="odds-btn rounded-xl py-2 px-1 text-center ${isSelected(m.id, 'X') ? 'selected' : ''}">
+                <div class="text-[10px] opacity-75">X</div>
+                <div class="text-xs sm:text-sm font-bold">${m.odds["X"].toFixed(2)}</div>
+              </button>
+              <button onclick="togglePick(${m.id}, '2')" class="odds-btn rounded-xl py-2 px-1 text-center ${isSelected(m.id, '2') ? 'selected' : ''}">
+                <div class="text-[10px] opacity-75">2</div>
+                <div class="text-xs sm:text-sm font-bold">${m.odds["2"].toFixed(2)}</div>
+              </button>
+              <button onclick="togglePick(${m.id}, 'O')" class="odds-btn rounded-xl py-2 px-1 text-center ${isSelected(m.id, 'O') ? 'selected' : ''}">
+                <div class="text-[10px] opacity-75">O 2.5</div>
+                <div class="text-xs sm:text-sm font-bold">${m.odds["O"].toFixed(2)}</div>
+              </button>
+              <button onclick="togglePick(${m.id}, 'U')" class="odds-btn rounded-xl py-2 px-1 text-center ${isSelected(m.id, 'U') ? 'selected' : ''}">
+                <div class="text-[10px] opacity-75">U 2.5</div>
+                <div class="text-xs sm:text-sm font-bold">${m.odds["U"].toFixed(2)}</div>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ---------- BET SLIP ----------
+    function togglePick(matchId, pickKey) {
+      const idx = betSlip.findIndex(item => item.matchId === matchId);
+      if (idx !== -1 && betSlip[idx].pickKey === pickKey) {
+        betSlip.splice(idx, 1);
+      } else {
+        const match = matches.find(m => m.id === matchId);
+        const newItem = { matchId, pickKey, odd: match.odds[pickKey] };
+        if (idx !== -1) betSlip[idx] = newItem;
+        else betSlip.push(newItem);
+      }
+      renderMatches();
+      renderBetSlip();
+    }
+
+    function removePick(matchId) {
+      betSlip = betSlip.filter(item => item.matchId !== matchId);
+      renderMatches();
+      renderBetSlip();
+    }
+
+    function clearSlip() {
+      betSlip = [];
+      renderMatches();
+      renderBetSlip();
+    }
+
+    function updateStake(val) {
+      stake = Math.max(0, Number(val) || 0);
+      renderBetSlip();
+    }
+
+    function getTotalOdds() {
+      if (betSlip.length === 0) return 0;
+      return betSlip.reduce((acc, item) => acc * item.odd, 1);
+    }
+
+    function renderBetSlip() {
+      const totalOdds = getTotalOdds();
+      const estReturn = Math.round(stake * totalOdds);
+      document.getElementById("slipCountDesktop").textContent = betSlip.length;
+      document.getElementById("slipCountMobile").textContent = betSlip.length;
+      document.getElementById("mobileSlipOdds").textContent = totalOdds.toFixed(2);
+
+      const html = betSlip.length === 0
+        ? `<div class="py-10 text-center text-sm text-slate-400">${t("emptySlip")}</div>`
+        : `
+          <div class="space-y-2.5 mb-4">
+            ${betSlip.map(item => {
+              const m = matches.find(x => x.id === item.matchId);
+              const home = lang === "my" ? m.homeMy : m.homeEn;
+              const away = lang === "my" ? m.awayMy : m.awayEn;
+              return `
+                <div class="p-3 rounded-xl bg-[#0b121c] border border-slate-700 space-y-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="text-xs font-semibold text-slate-300">${home} vs ${away}</div>
+                    <button onclick="removePick(${m.id})" class="text-slate-500 hover:text-red-400 text-xs">✕</button>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-emerald-400">${getPickLabel(m, item.pickKey)}</span>
+                    <span class="text-xs font-extrabold text-white">@ ${item.odd.toFixed(2)}</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="space-y-3 pt-3 border-t border-slate-700">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">${betSlip.length} (${betSlip.length > 1 ? t("acca") : t("single")}) • ${t("totalOdds")}</span>
+              <span class="px-2 py-0.5 rounded bg-blue-600/20 text-blue-300 font-extrabold text-sm">${totalOdds.toFixed(2)}</span>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">${t("stakeLabel")}</label>
+              <input type="number" value="${stake}" oninput="updateStake(this.value)" min="100" class="w-full px-3 py-2 rounded-xl bg-[#0b121c] border border-slate-700 text-white font-bold text-sm" />
+              <div class="grid grid-cols-4 gap-1.5 mt-2">
+                <button onclick="updateStake(1000)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold">1,000</button>
+                <button onclick="updateStake(5000)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold">5,000</button>
+                <button onclick="updateStake(10000)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold">10,000</button>
+                <button onclick="updateStake(currentUser.balance)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-emerald-400">ALL</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-sm pt-1">
+              <span class="text-slate-300">${t("estReturn")}</span>
+              <span class="font-extrabold text-emerald-400">${estReturn.toLocaleString()} MMK</span>
+            </div>
+
+            <button onclick="placeBet()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+              ${t("placeBetBtn")}
+            </button>
+          </div>
+        `;
+
+      document.getElementById("betSlipContentDesktop").innerHTML = html;
+      document.getElementById("betSlipContentMobile").innerHTML = html;
+    }
+
+    function placeBet() {
+      if (betSlip.length === 0 || stake <= 0) return;
+      if (stake > currentUser.balance) {
+        showToast(t("insufficient"), true);
+        return;
+      }
+
+      const totalOdds = getTotalOdds();
+      const estReturn = Math.round(stake * totalOdds);
+      currentUser.balance -= stake;
+      currentUser.history.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleString(),
+        picks: betSlip.map(item => ({ ...item })),
+        stake,
+        totalOdds: Number(totalOdds.toFixed(2)),
+        estReturn,
+        status: "Pending"
+      });
+
+      syncUser();
+      betSlip = [];
+      renderMatches();
+      renderBetSlip();
+      closeModal("mobileSlipModal");
+      showToast(t("betPlaced"));
+    }
+
+    // ---------- MODALS ----------
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+    function setDepositAmount(amt) {
+      document.getElementById("depositInput").value = amt;
+    }
+    function confirmDeposit() {
+      const amt = Number(document.getElementById("depositInput").value) || 0;
+      if (amt <= 0) return;
+      currentUser.balance += amt;
+      syncUser();
+      closeModal("depositModal");
+      showToast(t("deposited"));
+    }
+
+    function openHistoryModal() {
+      const list = document.getElementById("historyList");
+      if (!currentUser.history || currentUser.history.length === 0) {
+        list.innerHTML = `<div class="py-10 text-center text-sm text-slate-400">${t("noHistory")}</div>`;
+      } else {
+        list.innerHTML = currentUser.history.map(h => `
+          <div class="p-3.5 rounded-xl bg-[#0b121c] border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">${h.time}</span>
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">${h.status}</span>
+            </div>
+            <div class="space-y-1">
+              ${h.picks.map(p => {
+                const m = matches.find(x => x.id === p.matchId);
+                return `<div class="flex justify-between text-xs"><span class="text-white">${m ? getPickLabel(m, p.pickKey) : p.pickKey}</span><span class="text-slate-300">@ ${p.odd.toFixed(2)}</span></div>`;
+              }).join("")}
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-xs">
+              <span class="text-slate-400">${t("stakeLabel")}: <strong class="text-white">${h.stake.toLocaleString()} MMK</strong></span>
+              <span class="text-emerald-400 font-bold">${h.estReturn.toLocaleString()} MMK</span>
+            </div>
+          </div>
+        `).join("");
+      }
+      openModal("historyModal");
+    }
+
+    // ---------- INIT ----------
+    if (currentUser) {
+      enterApp();
+    } else {
+      applyLanguage();
+    }
+  </script>
+</body>
+</html>
